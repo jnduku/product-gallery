@@ -1,0 +1,520 @@
+<!--
+Product Gallery — Single-file project (index.html)
+
+WHAT'S IN THIS FILE
+- A 3-card product gallery (HTML/CSS/JS) with hover effects
+- Light / Dark theme toggle (persisted to localStorage + respects prefers-color-scheme)
+- Smooth fade-in animations, hover transforms, and accessible controls
+
+QUICK USAGE (copy-paste into Replit or save as index.html locally)
+1) Replit:
+   - New Replit -> "HTML, CSS, JS"
+   - Replace the default index.html with the contents of this file
+   - Click Run -> preview on the right
+   - Test: toggle (top-right), hover cards, resize the preview to test responsiveness
+
+2) Local:
+   - Save as index.html inside a folder (e.g. product-gallery)
+   - Open index.html in your browser
+
+3) Push to GitHub (recommended):
+   - Create a new repo on GitHub (e.g. username/product-gallery)
+   - Run these commands in the project folder:
+       git init
+       git add .
+       git commit -m "feat: initial product gallery with theme toggle & animations"
+       git branch -M main
+       git remote add origin https://github.com/<YOUR-USERNAME>/product-gallery.git
+       git push -u origin main
+   - OR use GitHub CLI:
+       gh repo create product-gallery --public --source=. --remote=origin --push
+
+4) (Optional) GitHub Pages live site:
+   - Settings -> Pages -> Deploy from branch -> main / (root) -> Save
+   - Wait a minute -> https://<YOUR-USERNAME>.github.io/product-gallery/
+
+WANT MORE FROM ME? I can:
+- Create a README.md ready to paste
+- Generate the exact commit commands with your GitHub username filled in
+- Provide a short checklist for submission
+- Make accessibility improvements or convert into multiple files
+
+-- End of header instructions -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Product Gallery — Light & Dark</title>
+    <meta
+      name="description"
+      content="3-card product gallery with a light/dark toggle and smooth animations. HTML/CSS/JS only."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f6f7fb;
+        --surface: #ffffff;
+        --text: #071024;
+        --muted: #586275;
+        --accent: #6c63ff;
+        --glass: rgba(255, 255, 255, 0.6);
+        --card-shadow: 0 8px 20px rgba(11, 20, 40, 0.06);
+        --radius: 14px;
+        --gap: 1.25rem;
+      }
+
+      [data-theme="dark"] {
+        --bg: #071022;
+        --surface: #0f1724;
+        --text: #e6eef8;
+        --muted: #9aa7bf;
+        --accent: #8b7bff;
+        --glass: rgba(255, 255, 255, 0.03);
+        --card-shadow: 0 18px 40px rgba(2, 6, 23, 0.6);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+          Roboto, "Helvetica Neue", Arial;
+        background: linear-gradient(
+          180deg,
+          var(--bg),
+          color-mix(in srgb, var(--bg) 85%, transparent)
+        );
+        color: var(--text);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 48px 20px;
+        transition: background-color 0.35s ease, color 0.35s ease;
+      }
+
+      .wrap {
+        width: 100%;
+        max-width: 1100px;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 20px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .logo {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--accent), #5ec8ff);
+        box-shadow: var(--card-shadow);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+      }
+      h1 {
+        font-size: 1.05rem;
+        margin: 0;
+      }
+      p.lead {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .controls {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+      .theme-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.45rem 0.6rem;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        background: linear-gradient(180deg, var(--glass), transparent);
+        cursor: pointer;
+        backdrop-filter: blur(6px);
+        box-shadow: var(--card-shadow);
+        transition: transform 0.2s ease, background 0.25s ease;
+        outline: none;
+      }
+      .theme-toggle:active {
+        transform: scale(0.98);
+      }
+      .theme-toggle:focus {
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent);
+      }
+      .theme-toggle svg {
+        display: block;
+        width: 18px;
+        height: 18px;
+      }
+
+      .gallery {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--gap);
+      }
+
+      .card {
+        background: var(--surface);
+        border-radius: var(--radius);
+        overflow: hidden;
+        box-shadow: var(--card-shadow);
+        display: flex;
+        flex-direction: column;
+        min-height: 360px;
+        transition: transform 0.36s cubic-bezier(0.2, 0.9, 0.2, 1),
+          box-shadow 0.36s ease;
+        transform: translateY(10px);
+        will-change: transform, box-shadow;
+        animation: fadeUp 0.6s ease both;
+      }
+
+      .card img {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+        display: block;
+      }
+
+      .card-body {
+        padding: 1rem 1rem 1.1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        flex: 1;
+      }
+      .meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .title {
+        font-weight: 600;
+        margin: 0;
+        font-size: 1.05rem;
+      }
+      .desc {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .price {
+        font-weight: 700;
+      }
+
+      .actions {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 8px;
+      }
+      .btn {
+        border: 0;
+        padding: 0.55rem 0.7rem;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        background: linear-gradient(90deg, var(--accent), #5ec8ff);
+        color: white;
+        box-shadow: 0 8px 20px rgba(108, 99, 255, 0.18);
+        transition: transform 0.15s ease;
+      }
+      .btn.secondary {
+        background: transparent;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        color: var(--text);
+        box-shadow: none;
+      }
+      .btn:active {
+        transform: translateY(1px);
+      }
+
+      /* Hover lift + reveal subtle overlay button */
+      .card:hover {
+        transform: translateY(-12px) scale(1.01);
+        box-shadow: 0 30px 60px rgba(2, 6, 23, 0.22);
+      }
+
+      /* Staggered animation delays */
+      .card:nth-child(1) {
+        animation-delay: 0.12s;
+      }
+      .card:nth-child(2) {
+        animation-delay: 0.24s;
+      }
+      .card:nth-child(3) {
+        animation-delay: 0.36s;
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Responsive */
+      @media (max-width: 880px) {
+        .gallery {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 560px) {
+        .gallery {
+          grid-template-columns: 1fr;
+        }
+        body {
+          padding: 28px 14px;
+        }
+      }
+
+      /* Reduced motion preference */
+      @media (prefers-reduced-motion: reduce) {
+        .card,
+        .theme-toggle {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="brand">
+          <div class="logo">PG</div>
+          <div>
+            <h1>Product Gallery</h1>
+            <p class="lead">
+              3 sample cards • Light & Dark theme • Smooth animations
+            </p>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button
+            class="theme-toggle"
+            id="themeToggle"
+            aria-label="Toggle theme"
+            aria-pressed="false"
+            title="Toggle light / dark"
+          >
+            <svg
+              class="icon sun"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <circle
+                cx="12"
+                cy="12"
+                r="4"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+              <path
+                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+                stroke="currentColor"
+                stroke-width="1.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <svg
+              class="icon moon"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+              style="display: none"
+            >
+              <path
+                d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"
+                stroke="currentColor"
+                stroke-width="1.3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section class="gallery" aria-label="Product gallery">
+          <article class="card">
+            <img
+              src="https://picsum.photos/seed/product1/800/600"
+              alt="Product 1 - wireless headphones"
+            />
+            <div class="card-body">
+              <div class="meta">
+                <h3 class="title">Aurora Wireless Headphones</h3>
+                <div class="price">$89</div>
+              </div>
+              <p class="desc">
+                Comfortable over-ear headphones with active noise cancelling and
+                30-hour battery life.
+              </p>
+              <div class="actions">
+                <button class="btn">View</button>
+                <button class="btn secondary">Buy</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <img
+              src="https://picsum.photos/seed/product2/800/600"
+              alt="Product 2 - smart speaker"
+            />
+            <div class="card-body">
+              <div class="meta">
+                <h3 class="title">Nexus Smart Speaker</h3>
+                <div class="price">$129</div>
+              </div>
+              <p class="desc">
+                Compact speaker with premium sound, voice assistant support, and
+                multi-room audio.
+              </p>
+              <div class="actions">
+                <button class="btn">View</button>
+                <button class="btn secondary">Buy</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <img
+              src="https://picsum.photos/seed/product3/800/600"
+              alt="Product 3 - fitness watch"
+            />
+            <div class="card-body">
+              <div class="meta">
+                <h3 class="title">PulseFit Watch</h3>
+                <div class="price">$159</div>
+              </div>
+              <p class="desc">
+                Lightweight fitness watch with GPS, heart-rate monitoring and
+                sleep tracking.
+              </p>
+              <div class="actions">
+                <button class="btn">View</button>
+                <button class="btn secondary">Buy</button>
+              </div>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      // Theme toggle logic: respects localStorage and prefers-color-scheme
+      (function () {
+        const toggle = document.getElementById("themeToggle");
+        const root = document.documentElement;
+
+        function applyTheme(theme) {
+          root.setAttribute("data-theme", theme);
+          toggle.setAttribute("aria-pressed", theme === "dark");
+          // show/hide icons for clarity
+          toggle.querySelector(".sun").style.display =
+            theme === "light" ? "block" : "none";
+          toggle.querySelector(".moon").style.display =
+            theme === "dark" ? "block" : "none";
+        }
+
+        // Initialize
+        const stored = localStorage.getItem("theme");
+        if (stored) {
+          applyTheme(stored);
+        } else {
+          const prefersDark =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+          applyTheme(prefersDark ? "dark" : "light");
+        }
+
+        // Toggle handler
+        toggle.addEventListener("click", () => {
+          const current =
+            root.getAttribute("data-theme") === "dark" ? "dark" : "light";
+          const next = current === "dark" ? "light" : "dark";
+          applyTheme(next);
+          localStorage.setItem("theme", next);
+
+          // small aria-announcement for screenreaders
+          toggle.setAttribute(
+            "aria-label",
+            next === "dark" ? "Switch to light mode" : "Switch to dark mode"
+          );
+
+          // micro-animation using Web Animations API when available
+          if (toggle.animate) {
+            toggle.animate(
+              [
+                { transform: "rotate(0deg)" },
+                { transform: "rotate(12deg)" },
+                { transform: "rotate(0deg)" },
+              ],
+              { duration: 360, easing: "ease-out" }
+            );
+          }
+        });
+
+        // Keyboard shortcut: press 'T' to toggle theme (helpful for quick testing)
+        window.addEventListener("keydown", (e) => {
+          if (e.key.toLowerCase() === "t") {
+            toggle.click();
+          }
+        });
+
+        // Accessibility: make 'View' buttons announce product name when focused (example enhancement)
+        document.querySelectorAll(".card").forEach((card) => {
+          const title = card.querySelector(".title").textContent;
+          const view = card.querySelector(".btn");
+          view.addEventListener("focus", () => {
+            view.setAttribute("aria-label", `View details for ${title}`);
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
